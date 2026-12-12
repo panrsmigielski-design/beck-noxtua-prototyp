@@ -651,6 +651,7 @@ html:not([data-v-slider]) .hero .content{padding-bottom:var(--hero-pb-static)} h
 .hero-video video{width:100%;height:100%;object-fit:cover;display:block}
 html:not([data-v-wideo]) [data-v="wideo"]{display:none}
 html[data-v-wideo] .hero .slide,html[data-v-wideo] .hero .hero-foot{display:none}
+@media(max-width:1023px){.vid-pause{display:none!important}} /* ustalenie z Anią 10.12: poniżej 1024 px statyczny kadr zamiast wideo */
 .vid-pause{position:absolute;z-index:3;right:var(--layout-margin,24px);bottom:var(--hero-cb);background:rgba(20,10,21,.45);border:1px solid rgba(239,238,234,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)} /* WCAG 2.2.2: ruch > 5 s musi dać się zatrzymać */
 html:not([data-v-eyebrow]) .eyebrow{display:none} html:not([data-v-eyebrow]) .eyebrow+*{margin-top:0!important} /* eyebrowy wyłączone (ustalenie 19.11) – przełącznik w „Strony prototypu” */
 .pn-sw{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;font:var(--t-body-sm);cursor:pointer}
@@ -812,7 +813,7 @@ footer.site .seg button[aria-disabled="true"]{color:rgba(239,238,234,.55)}
   <div class="slide on"><div class="img" style="background-image:url('assets/img/nextgen/hero-modernism.webp')"></div></div>
   <div class="slide"><div class="img" style="background-image:url('assets/img/nextgen/kv.webp')"></div></div>
   <div class="slide"><div class="img" style="background-image:url('https://framerusercontent.com/images/e5ye5ceLWIyS29sIuwleHFx3Wm4.jpg');background-position:center 30%"></div></div>
-  <div class="hero-video" data-v="wideo" aria-hidden="true"><video id="heroVideo" muted loop playsinline preload="none" poster="assets/video/hero-jurysdykcje-plakat.webp"><source data-src="assets/video/hero-jurysdykcje-1280.mp4" media="(max-width: 1023px)" type="video/mp4"><source data-src="assets/video/hero-jurysdykcje-1920.mp4" type="video/mp4"></video></div>
+  <div class="hero-video" data-v="wideo" aria-hidden="true"><video id="heroVideo" muted loop playsinline preload="none" poster="assets/video/hero-jurysdykcje-plakat.webp"><source data-src="assets/video/hero-jurysdykcje-1920.mp4" type="video/mp4"></video></div>
   <button type="button" class="ibtn ibtn-ghost ibtn-round vid-pause" id="vidPause" data-v="wideo" aria-label="Wstrzymaj wideo w tle"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.75 5.25L15.75 18.75M8.25 5.25V18.75"/></svg></span></button>
   <div class="content"><div class="wrap">
     <div class="copy" id="heroCopy" aria-live="off"></div>
@@ -1485,10 +1486,11 @@ addEventListener('bn-variants',heroMode);heroMode();
 // ---- wariant: wideo w tle hero – ładowane dopiero po włączeniu; przy prefers-reduced-motion zostaje plakat
 (()=>{const v=$('#heroVideo'),b=$('#vidPause');if(!v)return;const PL=b.innerHTML;let loaded=false,stopped=RM;
  const ui=()=>{b.innerHTML=stopped?PLAY:PL;b.setAttribute('aria-label',stopped?'Odtwórz wideo w tle':'Wstrzymaj wideo w tle')};
- const sync=()=>{const on=root.hasAttribute('data-v-wideo');if(on&&!loaded){v.querySelectorAll('source').forEach(s=>s.src=s.dataset.src);v.load();loaded=true}
+ const DESK=matchMedia('(min-width:1024px)');
+ const sync=()=>{const on=root.hasAttribute('data-v-wideo')&&DESK.matches;if(on&&!loaded){v.querySelectorAll('source').forEach(s=>s.src=s.dataset.src);v.load();loaded=true}
   if(on&&!stopped)v.play().catch(()=>{});else v.pause()};
  b.onclick=()=>{stopped=!stopped;ui();sync()};
- addEventListener('bn-variants',sync);ui();sync()})();
+ addEventListener('bn-variants',sync);DESK.addEventListener('change',sync);ui();sync()})();
 // ---- „Zamów dostęp” w nagłówku (wariant ctam): ukryty, dopóki widać przycisk z hero
 (()=>{const io2=new IntersectionObserver(es=>es.forEach(e=>root.toggleAttribute('data-hero-cta',e.isIntersecting&&document.body.dataset.route==='home')),{rootMargin:'-64px 0px 0px 0px'});
  const watch=()=>{const c=$('#heroCopy .ctas');if(c){io2.disconnect();io2.observe(c)}};new MutationObserver(watch).observe(copy,{childList:true});watch();
