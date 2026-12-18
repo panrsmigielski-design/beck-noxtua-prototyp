@@ -227,6 +227,10 @@ section{padding-block:var(--section-padding-y)}
 /* ================= archiwum OWU (Figma: Dokumenty) ================= */
 .crumbs{display:flex;flex-wrap:wrap;gap:8px;font:var(--t-caption,14px/1.4 inherit);color:var(--text-muted)}.crumbs a{color:inherit}.crumbs [aria-current]{color:var(--text-default)}
 .dv-grid{row-gap:var(--space-64)}
+/* Archiwum OWU: 2 wiersze (nagłówek | karty) w tych samych kolumnach co FAQ */
+@media(min-width:1024px){.faq-grid.dv-grid{display:grid;grid-template-columns:minmax(0,var(--layout-span-4)) minmax(0,1fr);column-gap:var(--layout-column-gap)}
+.faq-grid.dv-grid>*{max-width:none;min-width:0}}
+@media(max-width:1023px){.faq-grid.dv-grid>*{flex:1 1 100%;max-width:none}}
 .dv-row{background:var(--bg-elevated)}.dv-row.cur{background:var(--bg-subtle)}
 .dv-row .doc-txt{flex:1;min-width:0;display:grid;gap:2px}.dv-row .doc-txt b{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .dv-badge{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--brand-primary,#5b2a59) 18%,transparent);color:var(--text-default)}
