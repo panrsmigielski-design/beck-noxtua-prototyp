@@ -15,6 +15,8 @@ css.textContent = `
 .rd-f > .ra{position:absolute!important;inset:0}
 .rd-f img:not(.ra-bg){max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;aspect-ratio:330/332!important;height:auto!important}
 .rd-f img.ra-bg{max-width:none!important;width:1440px!important;height:900px!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;object-fit:fill!important}
+/* gryf Becka: stały rozmiar mimo stylów zrzutów prototypu */
+.rd-f img.nx-sygnet,.rd-f img.nxa-sygnet,.rd-f img.rf-sygnet,.rd-f img.rx-sygnet,.rd-f img.pj-sygnet{width:330px!important;max-width:39%!important;height:auto!important}
 .show-stage .rd-glass{position:relative;z-index:1}
 .show-stage .rd-f{aspect-ratio:16/10}
 @media(max-width:767px){.show-stage .rd-f{aspect-ratio:4/5}}

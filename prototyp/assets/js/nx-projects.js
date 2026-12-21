@@ -2,6 +2,8 @@
    NxProjects.create(host, { layout:'compact'|'desktop'|'tablet'|'mobile', loop, pointer }) → { play, first, final, stop, timeline }
    Teksty jak na ekranach „Projekty PL” w Figmie (12.2026). Wymaga gsap.min.js. */
 (function(){
+// wspólne tokeny ruchu – te same we wszystkich animacjach (Research v3, Interakcja, Analiza, Edytor, Projekty, Skills)
+const M = { out:'expo.out', io:'power3.inOut', in:'power2.in', cam:'power2.inOut', fast:.25, mid:.45, slow:.8, climax:1.8, shift:8 };
 const CSS = `
 .pj{--ink:#1c2024;--muted:#6b6f76;--faint:#9a9da3;--line:#e6e6e9;--soft:#f4f4f5;--btn:#1d0f1f;--off:#8f8590;
   position:absolute;inset:0;overflow:hidden;background:#f6f6f7;color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;font-size:14px;line-height:20px;text-align:left;-webkit-font-smoothing:antialiased}
@@ -30,16 +32,19 @@ const CSS = `
 .pj-top .pj-sw{box-shadow:none;border:1px solid var(--line);padding:6px 10px;flex:1;max-width:260px}
 .pj-ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--muted);flex:none}
 /* widok powitalny i pliki */
-.pj-hello{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:22px;text-align:center;padding:0 24px}
+.pj-sygnet{position:absolute;z-index:0;right:max(1px,calc(50% - 290px));top:30%;width:330px;max-width:39%;aspect-ratio:330/332;pointer-events:none}
+.pj-szarfa{position:absolute;left:15px;top:0;width:14px;height:52px;background:#c7000a;border-radius:0 0 3px 3px;z-index:3}
+.pj-t .pj-szarfa,.pj-m .pj-szarfa,.pj-k .pj-szarfa{left:12px;width:12px;height:44px}
+.pj-hello{z-index:1;position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:22px;text-align:center;padding:0 24px}
 .pj-hello h3{margin:0;font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:var(--hl);line-height:1.2}
-.pj-in{width:min(560px,100%);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px -14px rgba(20,10,21,.2);padding:10px 12px 8px;text-align:left;color:var(--faint)}
+.pj-in{background:#fff;width:min(560px,100%);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px -14px rgba(20,10,21,.2);padding:10px 12px 8px;text-align:left;color:var(--faint)}
 .pj-in .b{display:flex;justify-content:space-between;margin-top:14px}.pj-in .s{width:28px;height:28px;border-radius:8px;background:var(--btn)}
-.pj-files{position:absolute;inset:0;padding:var(--fp);opacity:0}
+.pj-files{z-index:1;position:absolute;inset:0;padding:var(--fp);opacity:0}
 .pj-fh{display:flex;align-items:flex-start;gap:16px}
 .pj-fh h2{margin:0;font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:var(--h2);line-height:1.1}
 .pj-add{margin-left:auto;background:var(--btn);color:#fff;border-radius:9px;padding:8px 14px;display:flex;gap:8px;align-items:center;font-size:13px;white-space:nowrap}
 .pj-fd{color:var(--muted);font-size:13px;margin:8px 0 18px;max-width:520px}
-.pj-know{border:1px solid var(--line);border-radius:14px;padding:6px 14px 4px;box-shadow:0 0 0 6px #f6f6f7,0 10px 28px -16px rgba(20,10,21,.3)}
+.pj-know{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 14px 4px;box-shadow:0 0 0 6px #f6f6f7,0 10px 28px -16px rgba(20,10,21,.3)}
 .pj-kh{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 .pj-kh{white-space:nowrap}.pj-kh .tag{white-space:nowrap;font-size:11px;background:var(--soft);border-radius:999px;padding:1px 8px}.pj-kh .c{margin-left:auto;color:var(--muted);font-size:12px}
 .pj-empty{padding:12px 0;color:var(--faint);font-size:13px}
@@ -101,14 +106,14 @@ const DESC='Spór o zakaz dekompilacji w umowie licencyjnej';
 const FILES=[['pdf','Umowa_licencyjna.pdf','33 kB · 2 gru'],['pdf','Korespondencja_z_licencjodawcą.pdf','30 kB · 2 gru'],['xls','Wykaz_modułów.xlsx','5,1 kB · 2 gru']];
 const CHAT='Spójność memo z umową i korespondencją';
 const fi=t=>`<span class="pj-fi pj-${t}">${t==='xls'?'XLSX':t==='doc'?'DOCX':'PDF'}</span>`;
-function typing(text){let seed=5;const r=()=>(seed=(seed*9301+49297)%233280)/233280;return [...text].map(ch=>{let d=.022+r()*.022;if(ch===' ')d+=.03;return d;});}
+function typing(text){let seed=5;const r=()=>(seed=(seed*9301+49297)%233280)/233280;return [...text].map(ch=>{let d=(.022+r()*.022)*.6;if(ch===' ')d+=.03*.6;return d;});}
 
 function create(host,o={}){
   if(!cssDone){const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);cssDone=true;}
   const L=o.layout||'desktop', desk=L==='desktop', compact=L==='compact', touch=o.pointer==='touch'||L==='tablet'||L==='mobile';
   const root=document.createElement('div'); root.className='pj '+({desktop:'pj-d',compact:'pj-k',tablet:'pj-t',mobile:'pj-m'})[L]; root.setAttribute('aria-hidden','true');
   const sw=`<div class="pj-sw" data-sw><span class="pj-av"></span><span class="n">Ogólna</span><span style="color:#6b6f76">${I.ud}</span></div>`;
-  const main=`<div class="pj-main">
+  const main=`<div class="pj-main"><img class="pj-sygnet" src="${o.base||''}assets/img/nextgen/research-anim-v2/sygnet.webp" alt=""><span class="pj-szarfa"></span>
       <div class="pj-hello"><h3>Cześć,<br>co mogę dla Ciebie zrobić?</h3><div class="pj-in">Wprowadź pytanie lub polecenie…<div class="b">${I.plus}<span class="s"></span></div></div></div>
       <div class="pj-files"><div class="pj-fh"><h2>Pliki</h2><span class="pj-add">${I.plus}Dodaj do wiedzy</span></div>
         <div class="pj-fd">Każdy czat w tym projekcie może odczytywać te pliki. Pliki, które załączasz w czacie, są wymienione pod tym czatem.</div>
@@ -144,7 +149,7 @@ function create(host,o={}){
   }
   host.appendChild(root);
   const $=s=>root.querySelector(s), $$=s=>[...root.querySelectorAll(s)];
-  const stage=$('.pj-stage'), cam=$('.pj-cam'), layer=desk?cam:root, P=$('.pj-pop'), D=$('.pj-dlg'), OV=$('.pj-ov'), hello=$('.pj-hello'), files=$('.pj-files'),
+  const stage=$('.pj-stage'), cam=$('.pj-cam'), layer=desk?cam:root, P=$('.pj-pop'), D=$('.pj-dlg'), OV=$('.pj-ov'), hello=$('.pj-hello'), files=$('.pj-files'), szarfa=$('.pj-szarfa'),
     swEl=$('[data-sw]'), np=$('[data-np]'), f1=$('[data-f="1"]'), f2=$('[data-f="2"]'), go=$('.pj-df .go'), add=$('.pj-add'), kc=$('.kc'), empty=$('.pj-empty'),
     kfiles=$$('.pj-file.k'), zfile=$('.pj-file.z'), zc=$('.pj-zc'), know=$('.pj-know'), pnt=$(touch?'.pj-tap':'.pj-arrow');
   if(stage){const fit=()=>stage.style.transform=`scale(${root.clientWidth/1440})`;new ResizeObserver(fit).observe(root);fit();}
@@ -158,7 +163,7 @@ function create(host,o={}){
     if(compact){ gsap.set(P,{left:(lw()-P.offsetWidth)/2,top:Math.max(12,(lh()-P.offsetHeight)/2)}); return; }
     const [x,y]=pos(swEl,0,1); gsap.set(P,{left:Math.min(x,lw()-P.offsetWidth-12),top:y+6});
   }
-  function camTo(tl,el,z,at){ if(!desk) return; tl.to(cam,{duration:1,ease:'power2.inOut',scale:z,
+  function camTo(tl,el,z,at){ if(!desk) return; tl.to(cam,{duration:M.climax,ease:M.cam,scale:z,
     x:()=>{const [cx]=pos(el);const s=gsap.getProperty(cam,'scale'),tx=gsap.getProperty(cam,'x');const raw=(cx*s+tx-tx)/s;return 720-cx*z;},
     y:()=>{const [,cy]=pos(el);return 450-cy*z;}},at); }
   function camOut(tl,at){ if(desk) tl.to(cam,{x:0,y:0,scale:1,duration:1,ease:'power2.inOut'},at); }
@@ -171,7 +176,7 @@ function create(host,o={}){
   let tl,loops=[],looped=false;
   const fades=[root.firstElementChild];
   function reset(){
-    gsap.set([P,D,OV],{opacity:0,display:'none'}); gsap.set(hello,{opacity:1}); gsap.set(files,{opacity:0});
+    gsap.set([P,D,OV],{opacity:0,display:'none'}); gsap.set(hello,{opacity:1}); gsap.set(files,{opacity:0}); gsap.set(szarfa,{yPercent:0,opacity:1});
     swEl.querySelector('.n').textContent='Ogólna'; swEl.querySelector('.pj-av').className='pj-av'; swEl.querySelector('.pj-av').innerHTML='';
     $$('.pj-fld .tx').forEach(t=>t.textContent=''); $$('.pj-fld .ph').forEach(p=>p.style.display=''); $$('.pj-fld').forEach(f=>f.classList.remove('on')); go.classList.remove('on');
     $$('.pj-caret').forEach(c=>c.remove()); $$('.pj-pi').forEach(p=>p.classList.remove('hv'));
@@ -194,7 +199,6 @@ function create(host,o={}){
     if(!compact){ moveTo(tl,()=>pos(swEl,.5,.5),t,.7); press(tl,()=>pos(swEl,.5,.5),swEl,t+.8); t+=.9; }
     tl.call(()=>{gsap.set(P,{display:'block'});placePop();},null,t).fromTo(P,{opacity:0,scale:.97,y:-6},{opacity:1,scale:1,y:0,duration:.45,ease:'expo.out'},t)
       .fromTo(P.children,{opacity:0,y:4},{opacity:1,y:0,duration:.35,stagger:.04,ease:'expo.out'},t+.05);
-    if(desk) camTo(tl,P,1.45,t);
     const pis=$$('.pj-pi');
     moveTo(tl,()=>pos(pis[1],.4,.5),t+.6,.5); if(!touch) tl.call(()=>pis[1].classList.add('hv'),null,t+1.05);
     moveTo(tl,()=>pos(np,.3,.5),t+1.3,.5); if(!touch) tl.call(()=>{pis[1].classList.remove('hv');np.style.background='#f4f4f5';},null,t+1.7);
@@ -204,7 +208,7 @@ function create(host,o={}){
     tl.to(P,{opacity:0,y:-6,duration:.25},t).set(P,{display:'none'},t+.25).call(()=>np.style.background='',null,t+.25)
       .set([OV,D],{display:'block'},t+.1).to(OV,{opacity:1,duration:.35},t+.1)
       .fromTo(D,{opacity:0,xPercent:-50,yPercent:-46,scale:.97},{opacity:1,xPercent:-50,yPercent:-50,scale:1,duration:.5,ease:'expo.out'},t+.15);
-    camOut(tl,t); if(desk) tl.to(cam,{scale:1.35,x:720-720*1.35,y:450-450*1.35,duration:1,ease:'power2.inOut'},t+.3);
+    camOut(tl,t);
     moveTo(tl,()=>pos(f1,.3,.5),t+.5,.5); press(tl,()=>pos(f1,.3,.5),null,t+1.0);
     t=typeInto(tl,f1,NAME,t+1.1);
     tl.call(()=>go.classList.add('on'),null,t);
@@ -218,7 +222,7 @@ function create(host,o={}){
     tl.call(()=>{swEl.querySelector('.n').textContent=NAME;const a=swEl.querySelector('.pj-av');a.className='pj-av p';a.innerHTML=I.scale;
         $$('.pj-pliki').forEach(e=>e.style.display='');$$('.r0').forEach(e=>e.style.display='none');const lab=$('.pj-lab');if(lab)lab.textContent='Ostatnio w tym projekcie';},null,t+.2)
       .fromTo(swEl,{backgroundColor:'#efeaf3'},{backgroundColor:'#fff',duration:.8},t+.2)
-      .to(hello,{opacity:0,duration:.3},t+.2).to(files,{opacity:1,duration:.5},t+.4)
+      .to(hello,{opacity:0,duration:.3},t+.2).to(szarfa,{yPercent:-100,opacity:0,duration:.45,ease:M.in},t+.2).to(files,{opacity:1,duration:.5},t+.4)
       .fromTo(files.children,{opacity:0,y:8},{opacity:1,y:0,duration:.5,stagger:.08,ease:'expo.out'},t+.4);
     moveTo(tl,()=>pos(add),t+.9,.6); press(tl,()=>pos(add),add,t+1.6);
     if(desk) camTo(tl,know,1.3,t+1.7);
